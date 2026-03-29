@@ -1,26 +1,43 @@
 #!/usr/bin/env python3
-"""Queue variants — FIFO, priority, circular, bounded."""
-import sys, heapq
-class PriorityQueue:
-    def __init__(self): self.heap=[]
-    def push(self, priority, item): heapq.heappush(self.heap, (priority, item))
-    def pop(self): return heapq.heappop(self.heap) if self.heap else None
-    def peek(self): return self.heap[0] if self.heap else None
-    def __len__(self): return len(self.heap)
-class BoundedQueue:
-    def __init__(self, cap): self.cap=cap; self.data=[]
-    def enqueue(self, val):
-        if len(self.data)>=self.cap: return False
-        self.data.append(val); return True
-    def dequeue(self): return self.data.pop(0) if self.data else None
-    def is_full(self): return len(self.data)>=self.cap
-    def __len__(self): return len(self.data)
-def cli():
-    pq=PriorityQueue()
-    for task, pri in [("low",3),("high",1),("med",2),("urgent",0)]: pq.push(pri, task)
-    print("  Priority Queue:")
-    while pq: p,t=pq.pop(); print(f"    [{p}] {t}")
-    bq=BoundedQueue(3)
-    for i in range(5): print(f"  enqueue({i}): {bq.enqueue(i)}")
-    print(f"  dequeue: {bq.dequeue()}, len={len(bq)}")
-if __name__=="__main__": cli()
+"""Queue implementations: FIFO, circular, and monotonic."""
+import sys
+
+class Queue:
+    def __init__(self): self.data = []; self.head = 0
+    def enqueue(self, val): self.data.append(val)
+    def dequeue(self):
+        if self.head >= len(self.data): raise IndexError("empty")
+        val = self.data[self.head]; self.head += 1
+        if self.head > len(self.data)//2:
+            self.data = self.data[self.head:]; self.head = 0
+        return val
+    def peek(self): return self.data[self.head]
+    def __len__(self): return len(self.data) - self.head
+
+class MonotonicQueue:
+    """Maintains max element in sliding window."""
+    def __init__(self): self.deque = []; self.queue = []
+    def push(self, val):
+        self.queue.append(val)
+        while self.deque and self.deque[-1] < val: self.deque.pop()
+        self.deque.append(val)
+    def pop(self):
+        val = self.queue.pop(0)
+        if self.deque and self.deque[0] == val: self.deque.pop(0)
+        return val
+    def get_max(self): return self.deque[0]
+
+def main():
+    q = Queue()
+    for i in range(10): q.enqueue(i)
+    while q: print(q.dequeue(), end=" ")
+    print()
+    mq = MonotonicQueue()
+    nums = [1,3,-1,-3,5,3,6,7]; k = 3; result = []
+    for i, n in enumerate(nums):
+        mq.push(n)
+        if i >= k: mq.pop()
+        if i >= k-1: result.append(mq.get_max())
+    print(f"Sliding window max (k={k}): {result}")
+
+if __name__ == "__main__": main()

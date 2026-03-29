@@ -1,13 +1,9 @@
-# queue_impl
+# Queue Variants
 
-Queue variants — FIFO, priority, circular, bounded
+Queue Variants — zero-dependency Python implementation.
 
 ## Usage
 
 ```bash
-python3 queue_impl.py --help
+python3 queue_impl.py
 ```
-
-## License
-
-MIT
